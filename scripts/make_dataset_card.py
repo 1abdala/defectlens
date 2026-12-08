@@ -145,8 +145,10 @@ def main() -> None:
         )
     lines += [
         "",
-        "The supervised training set is dominated by good images, while the test set is "
-        "mostly defective (MVTec's test folder is defect-heavy). Approach A handles the training "
+        "The supervised training set is dominated by good images, while the test set has a much "
+        "higher defect share ("
+        + ", ".join(f"{c} {s['test']['defect'] / s['test']['total']:.0%}" for c, s, _ in split_rows)
+        + "), because MVTec's test folder is defect-heavy. Approach A handles the training "
         "imbalance with a class-weighted loss (see README design decisions). Test sets are "
         "small (tens of images per category), so a single misclassified image moves recall or "
         "precision by several points: treat differences of a few points as noise.",

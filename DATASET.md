@@ -25,6 +25,12 @@ MVTec AD (Bergmann et al., CVPR 2019; IJCV 2021), 15 categories of industrial ob
 | carpet | `test/hole` | 17 | 1024×1024 |
 | carpet | `test/metal_contamination` | 17 | 1024×1024 |
 | carpet | `test/thread` | 19 | 1024×1024 |
+| transistor | `train/good` | 213 | 1024×1024 |
+| transistor | `test/bent_lead` | 10 | 1024×1024 |
+| transistor | `test/cut_lead` | 10 | 1024×1024 |
+| transistor | `test/damaged_case` | 10 | 1024×1024 |
+| transistor | `test/good` | 60 | 1024×1024 |
+| transistor | `test/misplaced` | 10 | 1024×1024 |
 
 ## Split used for both approaches
 
@@ -38,6 +44,9 @@ MVTec's `train` folder has **only good images**, so defective images for supervi
 | carpet | train | 260 | 25 | 285 | 8.8% |
 | carpet | val | 34 | 20 | 54 | 37.0% |
 | carpet | test | 14 | 44 | 58 | 75.9% |
+| transistor | train | 210 | 12 | 222 | 5.4% |
+| transistor | val | 33 | 8 | 41 | 19.5% |
+| transistor | test | 30 | 20 | 50 | 40.0% |
 
 ## Class imbalance
 
@@ -45,14 +54,17 @@ MVTec's `train` folder has **only good images**, so defective images for supervi
 |---|---|---|
 | screw | 301:36 (≈8.4 : 1) | manipulated_front 12, scratch_head 12, scratch_neck 12, thread_side 12, thread_top 12 |
 | carpet | 260:25 (≈10.4 : 1) | color 10, cut 8, hole 8, metal_contamination 8, thread 10 |
+| transistor | 210:12 (≈17.5 : 1) | bent_lead 5, cut_lead 5, damaged_case 5, misplaced 5 |
 
-The supervised training set is dominated by good images, while the test set is mostly defective (MVTec's test folder is defect-heavy). Approach A handles the training imbalance with a class-weighted loss (see README design decisions). Test sets are small (tens of images per category), so a single misclassified image moves recall or precision by several points: treat differences of a few points as noise.
+The supervised training set is dominated by good images, while the test set has a much higher defect share (screw 75%, carpet 76%, transistor 40%), because MVTec's test folder is defect-heavy. Approach A handles the training imbalance with a class-weighted loss (see README design decisions). Test sets are small (tens of images per category), so a single misclassified image moves recall or precision by several points: treat differences of a few points as noise.
 
 ## Sample images
 
 ![screw samples](docs/images/samples_screw.png)
 
 ![carpet samples](docs/images/samples_carpet.png)
+
+![transistor samples](docs/images/samples_transistor.png)
 
 ## Known limitations
 

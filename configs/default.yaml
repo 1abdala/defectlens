@@ -15,7 +15,7 @@ download:
   hf_revision: c75b39616f84db43677bcc8228caaafaf5096d7f
 
 data:
-  categories: [screw, carpet]       # third category to be chosen by the project owner
+  categories: [screw, carpet, transistor]   # object, texture, owner's choice (electronics)
   image_size: 224                   # square resize for both models
   # Split of MVTec's *test* folder (the only place defective images exist):
   test_fraction: 0.5                # share of MVTec test images held out as the common test set
@@ -32,19 +32,27 @@ augment:                            # training-time only (approach A)
   brightness: 0.1
   contrast: 0.1
 
+augment_overrides:                  # per-category changes to the augmentation above
+  transistor:                       # "misplaced" defects ARE a rotated/shifted part, so
+    hflip_p: 0.0                    # flips/rotations would turn good images into look-alike
+    vflip_p: 0.0                    # defects (label noise). Keep only photometric jitter.
+    rotate_deg: 0
+
 resnet:
   pretrained: true
   batch_size: 16
-  lr: 0.0003
+  lr_backbone: 0.0001              # pretrained layers: small steps (don't destroy features)
+  lr_head: 0.001                    # new classification layer: larger steps
   weight_decay: 0.0001
   max_epochs: 25
   patience: 5                       # early stopping on validation loss
   imbalance: weighted_loss          # weighted_loss | weighted_sampler | none
-  num_workers: 2
+  num_workers: 0                    # images are cached in RAM after the first epoch
 
 dinov2:
   model_name: vit_small_patch14_dinov2.lvd142m   # timm name (weights from Hugging Face)
   k: 1                              # neighbours for k-NN distance
+  normalize: true                   # L2-normalise features (distance then ranks like cosine)
   patch_score: max                  # image score = max patch distance (PatchCore-style)
   coreset_fraction: 1.0             # 1.0 = keep every patch in the memory bank
   batch_size: 16
@@ -54,3 +62,8 @@ threshold:
 
 eval:
   timing_warmup: 3                  # untimed warm-up images before measuring latency
+  bootstrap_n: 2000                 # resamples for 95% confidence intervals on test metrics
+
+localisation:
+  blur_sigma: 4                     # Gaussian smoothing of upsampled patch heatmaps (pixels)
+  n_examples: 4                     # heatmap overlays saved per category
