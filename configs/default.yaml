@@ -20,6 +20,7 @@ data:
   # Split of MVTec's *test* folder (the only place defective images exist):
   test_fraction: 0.5                # share of MVTec test images held out as the common test set
   pool_train_fraction: 0.6          # share of the remaining pool used for supervised training
+  val_good_fraction: 0.1            # share of MVTec train/good moved to val (never to test)
   # ImageNet statistics (both ResNet-18 and DINOv2 were pretrained with them)
   mean: [0.485, 0.456, 0.406]
   std: [0.229, 0.224, 0.225]

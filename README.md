@@ -32,6 +32,13 @@ repository. Please cite:
 
 - **Python environment:** `uv` with Python 3.11 and the CPU build of PyTorch locally; Colab uses
   the CUDA wheels from PyPI. Versions are pinned in `requirements.txt`.
+- **Validation set includes 10% of MVTec train/good:** MVTec's test folder has only 19-60 good
+  images per category, so after holding out half for testing the validation set would have
+  6-8 good images. A seeded 10% of the train/good images (never the test set) is moved to
+  validation so threshold selection can measure false alarms. See `DATASET.md`.
+- **Stratified split per defect type** so every defect type appears in train, val and test.
+- **Sample image thumbnails** in `docs/images/` are derived from MVTec AD and therefore also
+  CC BY-NC-SA 4.0.
 - **Data source:** official MVTec links are blocked for scripts (Cloudflare challenge), so the
   download script falls back to a Hugging Face mirror of the original files pinned to a fixed
   commit (see DEBUGGING.md #3).
