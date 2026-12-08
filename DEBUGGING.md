@@ -68,3 +68,28 @@ investigation → root cause → fix.
 - **Decision:** kept early stopping on validation loss as specified (best epoch 7). This is
   noted as a trade-off: stopping on validation AUROC might have chosen a later epoch. It is not
   changed after looking at results, to avoid tuning on noise.
+
+## 6. `reproduce.sh` failed immediately: `No module named 'defectlens'`
+
+- **Symptom:** the first full `bash scripts/reproduce.sh` run stopped at the download step with
+  `ModuleNotFoundError: No module named 'defectlens'`.
+- **Investigation:** the script was started from a fresh, non-activated shell; `python` resolved
+  to the system interpreter, not `.venv/bin/python` where the package is installed (editable).
+- **Root cause:** the script assumed the caller had activated the venv.
+- **Fix:** `reproduce.sh` activates `.venv` itself when it exists (Colab has no venv and uses the
+  system Python, so the check is conditional).
+
+## 7. Validation and test disagreed on transistor (patch vs global features)
+
+- **Symptom (development run):** on transistor *validation*, DINOv2 patch k-NN had AUROC 0.905
+  vs 0.735 for the global CLS feature; on the *test* split the order flipped (0.845 vs 0.950).
+- **Investigation:** looked at the heatmaps (`docs/images/heatmaps_transistor.png`) and per-type
+  scores. For `misplaced` (transistor rotated or missing) the patch heatmap stays cool: every
+  14 px patch of a rotated transistor still looks like *some* normal patch, so the nearest-neighbour
+  distance is small. The CLS token encodes the global layout, which is exactly what changed.
+- **Root cause:** a *logical/structural* anomaly (right parts, wrong arrangement) vs local
+  texture anomalies; plus tiny sets (8 validation defects, 2 of them `misplaced`), so the
+  validation ranking of methods is very noisy.
+- **Decision:** reported both variants honestly; did not switch the primary method after seeing
+  test numbers (that would be selecting on the test set). Combining local and global scores is
+  listed under next steps.

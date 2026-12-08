@@ -34,6 +34,7 @@ def main() -> None:
     text = readme.read_text(encoding="utf-8")
     text = replace_block(text, "results", (out / "results" / "results.md").read_text())
     text = replace_block(text, "pixel", (out / "localisation" / "pixel_auroc.md").read_text())
+    text = replace_block(text, "pertype", (out / "results" / "per_type_recall.md").read_text())
     readme.write_text(text, encoding="utf-8")
     print("README.md updated")
 

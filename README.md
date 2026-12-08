@@ -19,13 +19,100 @@ including missing or misplaced parts).
 ## Results
 
 <!-- BEGIN:results -->
-_Run `bash scripts/reproduce.sh` to fill this table._
+| category | method | AUROC | precision | recall | F1 | TP | FP | FN | TN | ms/image |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| screw | A: ResNet-18 fine-tuned (supervised) | 0.958 (0.91–0.99) | 0.979 (0.93–1.00) | 0.783 (0.68–0.88) | 0.870 (0.80–0.93) | 47 | 1 | 13 | 19 | 70 |
+| screw | B: DINOv2 patch k-NN (good images only) | 0.874 (0.78–0.95) | 0.966 (0.89–1.00) | 0.467 (0.33–0.60) | 0.629 (0.50–0.74) | 28 | 1 | 32 | 19 | 407 |
+| screw | B-global: DINOv2 CLS k-NN (ablation) | 0.838 (0.72–0.93) | 0.939 (0.88–1.00) | 0.767 (0.65–0.87) | 0.844 (0.77–0.91) | 46 | 3 | 14 | 17 | 407 |
+| carpet | A: ResNet-18 fine-tuned (supervised) | 1.000 (1.00–1.00) | 1.000 (1.00–1.00) | 0.909 (0.82–0.98) | 0.952 (0.90–0.99) | 40 | 0 | 4 | 14 | 89 |
+| carpet | B: DINOv2 patch k-NN (good images only) | 0.998 (0.99–1.00) | 0.977 (0.93–1.00) | 0.977 (0.93–1.00) | 0.977 (0.94–1.00) | 43 | 1 | 1 | 13 | 394 |
+| carpet | B-global: DINOv2 CLS k-NN (ablation) | 0.997 (0.99–1.00) | 1.000 (1.00–1.00) | 0.841 (0.73–0.93) | 0.914 (0.84–0.97) | 37 | 0 | 7 | 14 | 394 |
+| transistor | A: ResNet-18 fine-tuned (supervised) | 0.855 (0.74–0.95) | 0.727 (0.59–0.89) | 0.800 (0.60–0.95) | 0.762 (0.62–0.88) | 16 | 6 | 4 | 24 | 91 |
+| transistor | B: DINOv2 patch k-NN (good images only) | 0.845 (0.71–0.95) | 0.750 (0.57–0.93) | 0.600 (0.40–0.80) | 0.667 (0.48–0.83) | 12 | 4 | 8 | 26 | 357 |
+| transistor | B-global: DINOv2 CLS k-NN (ablation) | 0.950 (0.89–0.99) | 1.000 (1.00–1.00) | 0.300 (0.10–0.50) | 0.462 (0.18–0.67) | 6 | 0 | 14 | 30 | 357 |
+| mean | A: ResNet-18 fine-tuned (supervised) | 0.938 | 0.902 | 0.831 | 0.862 | 103 | 7 | 21 | 57 | 83 |
+| mean | B: DINOv2 patch k-NN (good images only) | 0.906 | 0.898 | 0.681 | 0.758 | 83 | 6 | 41 | 58 | 386 |
+| mean | B-global: DINOv2 CLS k-NN (ablation) | 0.928 | 0.980 | 0.636 | 0.740 | 89 | 3 | 35 | 61 | 386 |
+
+Command: `python scripts/evaluate.py --config configs/default.yaml` · config `configs/default.yaml` · seed 42 · commit `4cdd45d`
+Hardware: CPU: AMD EPYC 7763 64-Core Processor (1 threads), torch 2.15.0+cpu. Timing: wall clock per image, batch size 1, PNG decode + resize + normalise + model, mean over test images after warm-up.
+Thresholds chosen on the validation split only (max F1). Brackets: 95% percentile bootstrap CI over test images (2000 stratified resamples, threshold fixed), i.e. uncertainty from the small test set only. 'mean' rows average the per-category metrics (no CI); their TP/FP/FN/TN are sums.
 <!-- END:results -->
+
+### Recall per defect type
+
+<!-- BEGIN:pertype -->
+| category | defect type | n | recall A | recall B | recall B-global |
+|---|---|---:|---:|---:|---:|
+| screw | manipulated_front | 12 | 7/12 | 2/12 | 9/12 |
+| screw | scratch_head | 12 | 11/12 | 5/12 | 8/12 |
+| screw | scratch_neck | 12 | 10/12 | 12/12 | 11/12 |
+| screw | thread_side | 12 | 10/12 | 3/12 | 8/12 |
+| screw | thread_top | 12 | 9/12 | 6/12 | 10/12 |
+| screw | good (false alarms) | 20 | 1/20 flagged | 1/20 flagged | 3/20 flagged |
+| carpet | color | 10 | 7/10 | 10/10 | 8/10 |
+| carpet | cut | 8 | 8/8 | 8/8 | 8/8 |
+| carpet | hole | 8 | 8/8 | 8/8 | 7/8 |
+| carpet | metal_contamination | 8 | 8/8 | 8/8 | 4/8 |
+| carpet | thread | 10 | 9/10 | 9/10 | 10/10 |
+| carpet | good (false alarms) | 14 | 0/14 flagged | 1/14 flagged | 0/14 flagged |
+| transistor | bent_lead | 5 | 3/5 | 3/5 | 2/5 |
+| transistor | cut_lead | 5 | 5/5 | 2/5 | 0/5 |
+| transistor | damaged_case | 5 | 4/5 | 5/5 | 0/5 |
+| transistor | misplaced | 5 | 4/5 | 2/5 | 4/5 |
+| transistor | good (false alarms) | 30 | 6/30 flagged | 4/30 flagged | 0/30 flagged |
+
+Counts at the validation-selected thresholds on the held-out test split (from `outputs/results/predictions_<category>.csv`).
+<!-- END:pertype -->
+
+### What the results say
+
+All numbers here come from the tables above (seed 42, commit shown under the main table).
+
+1. **Overall, the supervised CNN ranks images best, but most differences are within the noise.**
+   Mean image AUROC is 0.938 for A, 0.906 for B and 0.928 for B-global. Per category the 95%
+   intervals overlap. The clearest gap is screw: A 0.958 (0.91–0.99) vs B 0.874 (0.78–0.95).
+   A also has a built-in advantage: it was trained on 36/25/12 examples of *the same defect
+   types* it is tested on, while B has never seen a defect.
+2. **Carpet (texture) is easy for both.** AUROC is 1.000 for A and 0.998 for B. B has the best
+   F1 of any row (0.977: 1 missed defect, 1 false alarm), with zero defect examples. This is the
+   textbook anomaly-detection case: a repetitive texture where anything unusual is a defect.
+3. **Screw is hard for patch k-NN at 224 px.** B's recall is 0.467 at its validation threshold. It
+   catches every `scratch_neck` (12/12) but only 2/12 `manipulated_front` and 3/12
+   `thread_side`. Screws lie at random angles and the defects are tiny (0.25% of test pixels), so
+   at 14 px per patch, many defective patches still have a close "normal" neighbour.
+4. **Transistor shows local vs global anomalies.** The patch detector finds damaged cases (5/5)
+   but only 2/5 `misplaced` parts: every patch of a rotated or missing transistor still looks
+   normal on its own. The global CLS feature catches 4/5 `misplaced` and has the highest
+   transistor AUROC (0.950). However, its validation threshold transferred badly (recall 0.300),
+   because validation had only 8 defective transistors. AUROC and F1 can tell different stories
+   when the threshold is chosen on very little data.
+5. **Localisation clearly favours B.** Mean pixel AUROC is 0.927 for the DINOv2 heatmaps vs 0.749
+   for Grad-CAM. Grad-CAM explains the classifier's decision on a 7×7 grid; it is not a defect
+   segmenter (transistor: 0.605).
+6. **Speed: A is about 4-5× faster on this CPU** (83 vs 386 ms/image, mean). B's time is mostly
+   the k-NN search over 54k-77k stored patches. A coreset or an approximate-NN index is the
+   standard fix (see Next steps).
+7. **Reproducible.** Two independent end-to-end runs (a development run and the clean
+   `reproduce.sh` run) produced identical splits, identical image-level metrics and identical
+   pixel AUROC. Only the timings differ.
+
+**Practical reading for an inspection line:** B can be set up from good parts alone and gives a
+heatmap an operator can check. A is faster and better on known, subtle defect types once enough
+defect examples exist. A sensible system uses B as an "is anything unusual?" gate and adds a
+supervised model as defect examples accumulate.
 
 ### Localisation (pixel-level AUROC against MVTec ground-truth masks)
 
 <!-- BEGIN:pixel -->
-_Run `bash scripts/reproduce.sh` to fill this table._
+| category | pixel AUROC, B: DINOv2 k-NN | pixel AUROC, A: Grad-CAM | defect pixels |
+|---|---:|---:|---:|
+| screw | 0.849 | 0.676 | 0.25% |
+| carpet | 0.992 | 0.967 | 1.52% |
+| transistor | 0.940 | 0.605 | 4.88% |
+| mean | 0.927 | 0.749 | |
+
+Command: `python scripts/localise.py --config configs/default.yaml` · config `configs/default.yaml` · seed 42 · CPU: AMD EPYC 7763 64-Core Processor (1 threads), torch 2.15.0+cpu. Pixel AUROC over all test-split pixels at 224×224.
 <!-- END:pixel -->
 
 ### Heatmap examples (held-out test images)
@@ -205,6 +292,10 @@ gives a heatmap for free.
 ## Next steps
 
 - Several seeds and cross-validation over the split to measure training variance.
+- Combine local (patch) and global (CLS) anomaly scores, which catch different defect types
+  (transistor `misplaced` vs `damaged_case`).
+- Choose thresholds on a larger validation set, or calibrate scores, because the transistor
+  global threshold transferred poorly from only 8 validation defects.
 - Higher resolution (e.g. 448 px), or tiling for small screw defects.
 - A coreset memory bank for faster search, and a comparison against full PatchCore (anomalib).
 - Threshold selection by a cost model (price of a miss vs a false alarm) instead of F1.

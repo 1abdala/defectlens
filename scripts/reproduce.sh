@@ -17,5 +17,6 @@ run python scripts/train_resnet.py --config "$CONFIG"
 run python scripts/build_memory_bank.py --config "$CONFIG"
 run python scripts/evaluate.py --config "$CONFIG"
 run python scripts/localise.py --config "$CONFIG"
+run python scripts/per_type_recall.py --config "$CONFIG"
 python scripts/update_readme.py --config "$CONFIG"
 python -m pytest -q

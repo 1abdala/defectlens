@@ -201,3 +201,32 @@ method: the 7×7 resolution is coarse, the classifier can rely on context, and i
 normalised per image, so even a confident "good" prediction shows a hot spot. That is why its
 pixel AUROC is expected to be lower than the anomaly heatmap's, which directly measures "how
 unusual is this patch".
+
+## Talking points from this project's results (Steps 5-6)
+
+Numbers from `outputs/results/results.md`, `per_type_recall.md` and
+`outputs/localisation/pixel_auroc.md` (seed 42, clean `reproduce.sh` run).
+
+- **"Which approach won?"** On image-level AUROC, the supervised ResNet-18 (mean 0.938) beat
+  DINOv2 patch k-NN (0.906). But the 95% bootstrap intervals overlap in every category, so with
+  50-80 test images I can't claim a reliable difference. The supervised model also saw the
+  same defect types in training; the anomaly detector saw no defects at all.
+- **"Why is AUROC high but recall low?"** Screw approach B: AUROC 0.874 but recall 0.467. AUROC
+  measures ranking over all thresholds; recall is measured at the one threshold chosen on
+  validation. Transistor B-global is the extreme case: AUROC 0.950, recall 0.300. The ranking is
+  good, but the threshold from 8 validation defects was too strict for the test images.
+- **"What does the anomaly detector miss?"** Small, orientation-dependent screw defects at 224 px
+  (`manipulated_front` 2/12) and *logical* anomalies: a misplaced transistor is made of normal-
+  looking patches (patch k-NN 2/5), while the global CLS feature catches 4/5. Local and global
+  features are complementary.
+- **"Precision vs recall trade-off in practice?"** Transistor A: 16 of 20 defects caught but
+  6 of 30 good parts flagged (precision 0.727). On a line, I would set the threshold from the cost
+  of a miss vs a false alarm, not from F1.
+- **"Is Grad-CAM a good localiser?"** Not here: mean pixel AUROC 0.749 vs 0.927 for the
+  anomaly heatmaps (transistor 0.605). Grad-CAM shows what drove a 7×7 classification decision,
+  which may be context rather than the defect.
+- **"How do you know it's reproducible?"** A development run and the clean end-to-end run gave
+  identical splits, metrics and pixel AUROC; only the latency numbers differed.
+- **"Deployment?"** On one CPU core: 83 ms/image for ResNet-18 vs 386 ms for DINOv2 + k-NN. The
+  k-NN search over 54k-77k stored patches dominates; a coreset (implemented,
+  `kcenter_greedy`) or an approximate-NN index (FAISS) is the fix, plus GPU or ONNX export.
