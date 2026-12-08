@@ -35,7 +35,7 @@ def plot_history(history_csv: Path, out_png: Path, title: str) -> None:
     with open(history_csv, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     ep = [int(r["epoch"]) for r in rows]
-    fig, ax1 = plt.subplots(figsize=(6, 3.5))
+    fig, ax1 = plt.subplots(figsize=(6, 3.8))
     ax1.plot(ep, [float(r["train_loss"]) for r in rows], "o-", label="train loss (weighted)")
     ax1.plot(ep, [float(r["val_loss"]) for r in rows], "s-", label="val loss")
     ax1.set_xlabel("epoch")
@@ -46,7 +46,15 @@ def plot_history(history_csv: Path, out_png: Path, title: str) -> None:
     ax2.set_ylim(0, 1.02)
     h1, l1 = ax1.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    ax1.legend(h1 + h2, l1 + l2, fontsize=8, loc="center right")
+    ax1.legend(
+        h1 + h2,
+        l1 + l2,
+        fontsize=8,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.18),
+        ncol=3,
+        frameon=False,
+    )
     ax1.set_title(title, fontsize=10)
     fig.tight_layout()
     out_png.parent.mkdir(parents=True, exist_ok=True)
