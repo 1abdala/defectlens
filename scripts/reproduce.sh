@@ -6,6 +6,8 @@ set -euo pipefail
 CONFIG="${1:-configs/default.yaml}"
 cd "$(dirname "$0")/.."
 unset PYTHONPATH  # see DEBUGGING.md #1
+# use the project venv when it exists (on Colab the system Python already has the packages)
+if [[ -f .venv/bin/activate ]]; then source .venv/bin/activate; fi
 mkdir -p outputs/logs
 run() { echo ">>> $*"; "$@" 2>&1 | tee "outputs/logs/$(basename "$2" .py).log"; }
 
