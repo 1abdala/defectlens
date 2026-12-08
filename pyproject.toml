@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "defectlens"
+version = "0.1.0"
+description = "Industrial visual defect-inspection benchmark on MVTec AD: supervised CNN vs DINOv2 k-NN anomaly detection"
+requires-python = ">=3.11"
+license = { text = "MIT (code only; MVTec AD data is CC BY-NC-SA 4.0)" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N"]
+ignore = ["N812"]  # allow `import torch.nn.functional as F`

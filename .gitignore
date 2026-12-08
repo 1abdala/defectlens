@@ -1,0 +1,17 @@
+# Data and generated artefacts (never commit the dataset: CC BY-NC-SA 4.0)
+data/
+outputs/
+checkpoints/
+*.pt
+*.pth
+*.npy
+!tests/fixtures/*.npy
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.ipynb_checkpoints/

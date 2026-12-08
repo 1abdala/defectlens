@@ -1,0 +1,20 @@
+# Pinned versions used for every result in this repo (Python 3.11).
+# Local CPU install:  uv pip install --torch-backend cpu -r requirements.txt   (or pip with
+#   --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple)
+# Google Colab: pip install -r requirements.txt  (PyPI torch wheels include CUDA)
+torch==2.15.0
+torchvision==0.29.2
+timm==1.0.31
+opencv-python-headless==5.1.0.95
+numpy==2.4.6
+scikit-learn==1.9.1
+matplotlib==3.11.2
+pyyaml==6.0.4
+pillow==13.0.0
+huggingface-hub==2.6.0
+fastapi==0.165.2
+uvicorn==0.56.0
+python-multipart==0.0.34
+httpx==0.29.0
+pytest==9.2.0
+ruff==0.17.6

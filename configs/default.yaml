@@ -1,0 +1,55 @@
+# DefectLens default configuration. Every script reads this file (or a copy passed via
+# --config); nothing below is hard-coded in the code.
+seed: 42
+
+paths:
+  data_root: data/mvtec_ad          # MVTec AD category folders live here
+  output_dir: outputs               # results, plots, memory banks
+  checkpoint_dir: checkpoints       # ResNet-18 weights
+
+download:
+  # Official MVTec links are behind a Cloudflare browser check (see DEBUGGING.md), so the
+  # script falls back to a pinned Hugging Face mirror of the original, unmodified files.
+  official_url: https://mvtec-datasets.com/datasets/mvtec_anomaly_detection/{category}.tar.xz
+  hf_repo: foersben/mvtec-ad
+  hf_revision: c75b39616f84db43677bcc8228caaafaf5096d7f
+
+data:
+  categories: [screw, carpet]       # third category to be chosen by the project owner
+  image_size: 224                   # square resize for both models
+  # Split of MVTec's *test* folder (the only place defective images exist):
+  test_fraction: 0.5                # share of MVTec test images held out as the common test set
+  pool_train_fraction: 0.6          # share of the remaining pool used for supervised training
+  # ImageNet statistics (both ResNet-18 and DINOv2 were pretrained with them)
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+augment:                            # training-time only (approach A)
+  hflip_p: 0.5
+  vflip_p: 0.5
+  rotate_deg: 15
+  brightness: 0.1
+  contrast: 0.1
+
+resnet:
+  pretrained: true
+  batch_size: 16
+  lr: 0.0003
+  weight_decay: 0.0001
+  max_epochs: 25
+  patience: 5                       # early stopping on validation loss
+  imbalance: weighted_loss          # weighted_loss | weighted_sampler | none
+  num_workers: 2
+
+dinov2:
+  model_name: vit_small_patch14_dinov2.lvd142m   # timm name (weights from Hugging Face)
+  k: 1                              # neighbours for k-NN distance
+  patch_score: max                  # image score = max patch distance (PatchCore-style)
+  coreset_fraction: 1.0             # 1.0 = keep every patch in the memory bank
+  batch_size: 16
+
+threshold:
+  method: f1                        # pick threshold maximising F1 on the validation split
+
+eval:
+  timing_warmup: 3                  # untimed warm-up images before measuring latency
