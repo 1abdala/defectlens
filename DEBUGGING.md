@@ -42,3 +42,29 @@ investigation → root cause → fix.
   CC BY-NC-SA 4.0 licence (share-alike, attribution). After download the script verifies the
   folder layout and that every defective image has a mask, and per-category counts were checked
   against the 15-category table (e.g. screw: 320 train/good, 41 test/good, 119 test defects).
+
+## 4. Background job chain waited forever
+
+- **Symptom:** a shell job meant to start transistor training *after* the screw/carpet run
+  ("wait while `pgrep -f '...train_resnet.py ... screw carpet'` finds a process") was still
+  waiting 25 minutes after the screw/carpet run had finished; no transistor log existed.
+- **Investigation:** `ps` showed no training process, but the waiting job's own command line
+  contained the exact pattern string it was searching for.
+- **Root cause:** `pgrep -f` matches against full command lines, including the `bash -c "…"`
+  line of the waiter itself, so the condition was always true.
+- **Fix:** killed the waiter and ran the steps sequentially in one job
+  (`scripts/reproduce.sh` now runs everything in order without polling). Lesson: wait on a
+  PID (`wait $pid`) instead of pattern-matching process names.
+
+## 5. Validation loss vs validation AUROC disagreed (screw, approach A)
+
+- **Symptom:** screw validation loss was very noisy (0.45 → 0.93 → 0.65 between epochs 7-9) and
+  rose again later, while validation AUROC kept improving (0.86 → 0.90 at epoch 12).
+- **Investigation:** `outputs/resnet/screw_history.csv`; the validation set has 23 defects, and
+  with the class-weighted loss the model's defect probabilities become very confident.
+- **Root cause:** cross-entropy punishes *confident* mistakes heavily (a few badly calibrated
+  images dominate the mean), while AUROC only measures ranking. The model can rank better
+  while becoming worse calibrated.
+- **Decision:** kept early stopping on validation loss as specified (best epoch 7). This is
+  noted as a trade-off: stopping on validation AUROC might have chosen a later epoch. It is not
+  changed after looking at results, to avoid tuning on noise.
